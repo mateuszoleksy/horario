@@ -27,9 +27,6 @@ It is a static site (made for GitHub Pages): no server, no account, no cloud. Yo
 
 ## Run
 
-**GitHub Pages:** *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`*.
-The site is then at `https://<user>.github.io/<repo>/`.
-
 **Locally:** serve the folder with any static server (opening `index.html` as a file won't work: browsers block ES modules on `file://`), e.g.
 
 ```bash
