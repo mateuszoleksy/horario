@@ -9,13 +9,14 @@ import { importFromHash, openSync } from './sync.js';
 
 function bindHeader() {
   $('#snap').insertAdjacentHTML('beforeend', SNAPS.map((s) => `<button type="button" data-snap="${s}" title="Snap to ${s} min">${s}</button>`).join(''));
+  const setSnap = (v) => { state.snap = Number(v); storageSet('snap', state.snap); render(); };
   $('#snap').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-snap]');
-    if (!b) return;
-    state.snap = Number(b.dataset.snap);
-    storageSet('snap', state.snap);
-    render();
+    if (b) setSnap(b.dataset.snap);
   });
+  // phones: the same choice as one compact dropdown
+  $('#snap-select').innerHTML = SNAPS.map((s) => `<option value="${s}">${s} min</option>`).join('');
+  $('#snap-select').addEventListener('change', (e) => setSnap(e.target.value));
   $('#theme').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;

@@ -8,21 +8,23 @@ import { imageUrl } from './store.js';
 
 let firstRender = true;
 
-/** Overlapping tasks get an indent level and a translucent look. */
+/** Overlapping tasks sit side by side: each group of overlapping tasks splits the column into lanes. */
 function overlapLayout() {
   const list = [...state.tasks].sort((a, b) => startOf(a) - startOf(b) || a.id - b.id);
   const info = {};
-  list.forEach((t, i) => {
+  let group = [], groupEnd = 0;
+  const close = () => { const lanes = Math.max(0, ...group.map((t) => info[t.id].level)) + 1; group.forEach((t) => { info[t.id].lanes = lanes; }); };
+  for (const t of list) {
     const s = startOf(t);
-    const used = new Set();
-    for (let k = 0; k < i; k++) {
-      const o = list[k];
-      if (endOf(o) > s) { used.add(info[o.id].level); info[o.id].overlap = true; }
-    }
+    if (group.length && s >= groupEnd) { close(); group = []; }
+    const used = new Set(group.filter((o) => endOf(o) > s).map((o) => info[o.id].level));
     let level = 0;
     while (used.has(level)) level++;
-    info[t.id] = { level, overlap: used.size > 0 };
-  });
+    info[t.id] = { level };
+    group.push(t);
+    groupEnd = Math.max(groupEnd, endOf(t));
+  }
+  if (group.length) close();
   return info;
 }
 
@@ -36,16 +38,16 @@ function segmentHtml(t, dayStart, lay) {
   const top = ((segS - dayStart) / 60000) * PXM;
   const height = Math.max(14, ((segE - segS) / 60000) * PXM - 2);
   const cont = s < dayStart, cut = e > dayEnd, last = !cut;
-  const { level = 0, overlap = false } = lay[t.id] || {};
+  const { level = 0, lanes = 1 } = lay[t.id] || {};
   const startMin = t.start_min, endMin = startMin + t.minutes;
   const material = t.material || t.color
     ? `<span>${t.color ? `<i class="dot" style="background:${esc(t.color)}"></i>` : ''}${esc(t.material || '')}</span>` : '';
   const title = `${cont ? '↳ ' : ''}${esc(t.title)}`;
   const img = imageUrl(t);
   return `
-  <div class="task ${cont ? 'cont' : ''} ${cut ? 'cut' : ''} ${overlap ? 'overlap' : ''} ${t.done ? 'done' : ''} ${height < 34 ? 'short' : ''}"
+  <div class="task ${cont ? 'cont' : ''} ${cut ? 'cut' : ''} ${lanes > 1 ? 'lane' : ''} ${t.done ? 'done' : ''} ${height < 34 ? 'short' : ''}"
     data-id="${t.id}" data-seg="${(segS - s) / 60000}"
-    style="--h:${hue(t)};top:${top}px;height:${height}px;left:${3 + level * 14}px;z-index:${2 + level}">
+    style="--h:${hue(t)};top:${top}px;height:${height}px;left:calc(3px + (100% - 6px) * ${level / lanes});width:calc((100% - 6px) / ${lanes} - 2px)">
     <div class="t-main">
       ${t.url
         ? `<a class="t-title t-link" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer" draggable="false" title="Open ${esc(t.url)}">${title}</a>`
@@ -53,7 +55,7 @@ function segmentHtml(t, dayStart, lay) {
       <div class="t-meta tnum">${clock(startMin)}–${clock(endMin)} · ${fmtDur(t.minutes)}</div>
       ${material ? `<div class="t-meta tnum">${material}</div>` : ''}
     </div>
-    ${img && height >= 52 ? `<img class="t-img ${t.material || t.color ? 'contain' : ''}" src="${img}" alt="" draggable="false" />` : ''}
+    ${img && height >= 52 && lanes < 3 ? `<img class="t-img ${t.material || t.color ? 'contain' : ''}" src="${img}" alt="" draggable="false" />` : ''}
     ${last ? `<button class="t-check" title="${t.done ? 'Mark as not done' : 'Mark as done'}">${t.done ? ICON.checked : ICON.circle}</button>
     <div class="t-resize" title="Drag to resize"></div>` : ''}
   </div>`;
@@ -66,6 +68,7 @@ export function render() {
   const fmtShort = (d) => d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
   $('#range').textContent = `${fmtShort(list[0])} – ${fmtShort(list[6])}`;
 
+  $('#snap-select').value = String(state.snap);
   $$('#snap button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.snap) === state.snap)));
   const lineStep = state.snap >= 10 ? state.snap : 30;
   $('#cal').style.setProperty('--step-px', `${lineStep * PXM}px`);
