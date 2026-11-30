@@ -65,12 +65,13 @@ export function cleanColor(v) {
 }
 
 let snackTimer;
-/** Bottom message; with `action` it gets an Undo button. */
-export function snack(msg, action) {
+/** Bottom message; with `action` it gets a button ("Undo" unless `label` says otherwise). */
+export function snack(msg, action, label = 'Undo') {
   const bar = $('#snackbar');
   const btn = $('button', bar);
   $('.msg', bar).textContent = msg;
   btn.hidden = !action;
+  btn.textContent = label;
   btn.onclick = action ? () => { action(); bar.classList.remove('show'); } : null;
   bar.classList.add('show');
   clearTimeout(snackTimer);

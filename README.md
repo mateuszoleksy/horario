@@ -29,6 +29,11 @@ Swipe to scroll, **long-press** a task to move it, tap an empty slot to add one.
 
 <p align="center"><img src="media/mobile.png" width="560" alt="Horario on a phone, light and dark theme" /></p>
 
+**Install it as an app** – it gets its own icon, opens full screen and works offline:
+- **Android (Chrome):** menu ⋮ › *Install app* (or the *Install* prompt). Then *Share › Horario* from any app adds a link or text as a task.
+- **iPhone / iPad (Safari):** Share › *Add to Home Screen*. Note: iOS keeps the app's data separate from Safari's.
+- **Desktop (Chrome / Edge):** the install icon in the address bar.
+
 ## Storage & Run
 
 Data and thumbnails stay locally in your browser (`IndexedDB`). **Sync** packs your schedule (without images) into a compressed URL for one-off transfer to another device.

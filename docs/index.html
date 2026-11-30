@@ -4,6 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Horario</title>
+  <!-- installable as an app (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Horario" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%231B1B1B'/><text x='16' y='22.5' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='18' fill='white'>H</text></svg>" />
   <script>
     // apply the theme before first paint (no flash)
@@ -15,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=23" />
+  <link rel="stylesheet" href="style.css?v=24" />
 </head>
 <body>
   <div class="app">
@@ -62,22 +70,22 @@
   <script type="importmap">
   {
     "imports": {
-      "./js/calendar.js": "./js/calendar.js?v=23",
-      "./js/dialog.js": "./js/dialog.js?v=23",
-      "./js/files.js": "./js/files.js?v=23",
-      "./js/ics.js": "./js/ics.js?v=23",
-      "./js/interactions.js": "./js/interactions.js?v=23",
-      "./js/links.js": "./js/links.js?v=23",
-      "./js/main.js": "./js/main.js?v=23",
-      "./js/state.js": "./js/state.js?v=23",
-      "./js/store.js": "./js/store.js?v=23",
-      "./js/sync.js": "./js/sync.js?v=23",
-      "./js/util.js": "./js/util.js?v=23",
-      "./js/voice.js": "./js/voice.js?v=23",
-      "./js/when.js": "./js/when.js?v=23"
+      "./js/calendar.js": "./js/calendar.js?v=24",
+      "./js/dialog.js": "./js/dialog.js?v=24",
+      "./js/files.js": "./js/files.js?v=24",
+      "./js/ics.js": "./js/ics.js?v=24",
+      "./js/interactions.js": "./js/interactions.js?v=24",
+      "./js/links.js": "./js/links.js?v=24",
+      "./js/main.js": "./js/main.js?v=24",
+      "./js/state.js": "./js/state.js?v=24",
+      "./js/store.js": "./js/store.js?v=24",
+      "./js/sync.js": "./js/sync.js?v=24",
+      "./js/util.js": "./js/util.js?v=24",
+      "./js/voice.js": "./js/voice.js?v=24",
+      "./js/when.js": "./js/when.js?v=24"
     }
   }
   </script>
-  <script type="module" src="js/main.js?v=23"></script>
+  <script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>

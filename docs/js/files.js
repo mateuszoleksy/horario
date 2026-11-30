@@ -3,7 +3,7 @@
 import { DAY_MIN, DEFAULT_MIN, LOCALE, cleanColor, clock, days, endOf, fromDate, nextSlot, snack, snapUp, startOf } from './util.js';
 import { state } from './state.js';
 import { addTask, commit } from './store.js';
-import { calendarLink, parseEml, parseIcs } from './ics.js';
+import { calendarLink, firstUrl, parseEml, parseIcs } from './ics.js';
 import { linkTitle } from './links.js';
 import { parseWhen } from './when.js';
 
@@ -181,6 +181,19 @@ export function createFromVoice(text) {
     : { title, day: slot.day, start_min: slot.start_min });
   snack(`Added “${t.title}” – ${fmtWhen(t)}${inView(t) ? '' : ' (outside this week)'}`, () => { state.tasks = state.tasks.filter((x) => x.id !== t.id); commit(); });
   return t;
+}
+
+/** Something shared to the installed app from another app (Android share sheet): a link, or text that may hold one. */
+export function createFromShared({ title, text, url }) {
+  const link = url || firstUrl(text);
+  if (link) {
+    const label = [title, text].map((v) => String(v || '').replace(link, '').trim()).find(Boolean);
+    createFromLink(link, label, nextSlot());
+    if (!calendarLink(link)) snack(`Added “${state.tasks[state.tasks.length - 1].title}”`); // calendar links announce their own time
+    return;
+  }
+  const body = [title, text].filter(Boolean).join(' ');
+  if (body.trim()) createFromText(body, nextSlot(), true);
 }
 
 /** The visible text of a dragged link (Chrome/Safari: text/html, Firefox: text/x-moz-url). */
