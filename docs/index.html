@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=23" />
 </head>
 <body>
   <div class="app">
@@ -35,6 +35,9 @@
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2h-2z"/></svg>
         <span>Sync</span>
       </button>
+      <button class="icon-btn state" id="voice" title="Add a task by voice" aria-pressed="false" hidden>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
       <button class="icon-btn state" id="theme" title="Light / dark theme"></button>
     </header>
     <main class="cal" id="cal"></main>
@@ -42,6 +45,11 @@
 
   <button class="fab state" id="fab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
   <div class="trash" id="trash"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Release here<span class="desk-only"> or outside the window</span> to delete</div>
+  <div class="voice-pill" id="voice-pill" role="status" aria-live="polite" hidden>
+    <span class="vp-dot"></span>
+    <div class="vp-body"><div class="vp-text"></div><div class="vp-when"></div></div>
+    <button type="button" class="vp-lang" title="Recognition language">PL</button>
+  </div>
   <div class="snackbar" id="snackbar"><span class="msg"></span><button type="button" hidden>Undo</button></div>
   <dialog id="dialog"><form method="dialog" id="form"></form></dialog>
 
@@ -54,21 +62,22 @@
   <script type="importmap">
   {
     "imports": {
-      "./js/calendar.js": "./js/calendar.js?v=22",
-      "./js/dialog.js": "./js/dialog.js?v=22",
-      "./js/files.js": "./js/files.js?v=22",
-      "./js/ics.js": "./js/ics.js?v=22",
-      "./js/interactions.js": "./js/interactions.js?v=22",
-      "./js/links.js": "./js/links.js?v=22",
-      "./js/main.js": "./js/main.js?v=22",
-      "./js/state.js": "./js/state.js?v=22",
-      "./js/store.js": "./js/store.js?v=22",
-      "./js/sync.js": "./js/sync.js?v=22",
-      "./js/util.js": "./js/util.js?v=22",
-      "./js/when.js": "./js/when.js?v=22"
+      "./js/calendar.js": "./js/calendar.js?v=23",
+      "./js/dialog.js": "./js/dialog.js?v=23",
+      "./js/files.js": "./js/files.js?v=23",
+      "./js/ics.js": "./js/ics.js?v=23",
+      "./js/interactions.js": "./js/interactions.js?v=23",
+      "./js/links.js": "./js/links.js?v=23",
+      "./js/main.js": "./js/main.js?v=23",
+      "./js/state.js": "./js/state.js?v=23",
+      "./js/store.js": "./js/store.js?v=23",
+      "./js/sync.js": "./js/sync.js?v=23",
+      "./js/util.js": "./js/util.js?v=23",
+      "./js/voice.js": "./js/voice.js?v=23",
+      "./js/when.js": "./js/when.js?v=23"
     }
   }
   </script>
-  <script type="module" src="js/main.js?v=22"></script>
+  <script type="module" src="js/main.js?v=23"></script>
 </body>
 </html>

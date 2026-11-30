@@ -1,6 +1,6 @@
 // Turning dropped / pasted things into tasks: .3mf projects, calendars (.ics / .eml / "add to calendar" links),
 // pictures, links and text with a date in it. All read in the browser, nothing is fetched.
-import { DAY_MIN, DEFAULT_MIN, LOCALE, cleanColor, clock, days, endOf, fromDate, snack, snapUp, startOf } from './util.js';
+import { DAY_MIN, DEFAULT_MIN, LOCALE, cleanColor, clock, days, endOf, fromDate, nextSlot, snack, snapUp, startOf } from './util.js';
 import { state } from './state.js';
 import { addTask, commit } from './store.js';
 import { calendarLink, parseEml, parseIcs } from './ics.js';
@@ -166,6 +166,21 @@ function createFromText(text, slot, paste) {
   if (!when) return addTask({ day: slot.day, start_min: slot.start_min, title: one });
   const t = addTask({ title: when.title || one, day: when.day, start_min: when.start_min, minutes: when.minutes || DEFAULT_MIN });
   if (when.hasDay || when.hasTime) snack(inView(t) ? `Added “${t.title}” – ${fmtWhen(t)}` : `Added “${t.title}” on ${fmtWhen(t)} (outside this week)`);
+}
+
+/** Dictated text: parsed like typed text, and always announced with Undo (speech gets things wrong). */
+export function createFromVoice(text) {
+  const one = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!one) return null;
+  const slot = nextSlot();
+  const when = parseWhen(one, slot, { roll: true });
+  let title = (when?.title || one).trim();
+  title = title[0].toUpperCase() + title.slice(1);
+  const t = addTask(when
+    ? { title, day: when.day, start_min: when.start_min, minutes: when.minutes || DEFAULT_MIN }
+    : { title, day: slot.day, start_min: slot.start_min });
+  snack(`Added “${t.title}” – ${fmtWhen(t)}${inView(t) ? '' : ' (outside this week)'}`, () => { state.tasks = state.tasks.filter((x) => x.id !== t.id); commit(); });
+  return t;
 }
 
 /** The visible text of a dragged link (Chrome/Safari: text/html, Firefox: text/x-moz-url). */

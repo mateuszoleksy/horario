@@ -6,6 +6,7 @@ import { render } from './calendar.js';
 import { openDialog } from './dialog.js';
 import { bindExternalDrop, bindPointer } from './interactions.js';
 import { importFromHash, openSync } from './sync.js';
+import { bindVoice } from './voice.js';
 
 function bindHeader() {
   $('#snap').insertAdjacentHTML('beforeend', SNAPS.map((s) => `<button type="button" data-snap="${s}" title="Snap to ${s} min">${s}</button>`).join(''));
@@ -34,6 +35,7 @@ onChange(render);
 bindHeader();
 bindPointer();
 bindExternalDrop();
+bindVoice();
 render();
 await load();
 render();

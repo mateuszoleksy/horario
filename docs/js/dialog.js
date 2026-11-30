@@ -1,7 +1,7 @@
 // The new / edit task dialog.
 import { $, DAY_MIN, DEFAULT_MIN, LOCALE, clock, dayKey, days, esc, nextSlot, parseDay } from './util.js';
 import { addTask, imageUrl, patch, removeTask } from './store.js';
-import { parseWhen } from './when.js';
+import { describeWhen, parseWhen } from './when.js';
 
 export function openDialog(task, slot) {
   const slotGiven = !!slot;
@@ -42,9 +42,7 @@ export function openDialog(task, slot) {
     form.addEventListener('input', () => {
       const w = when();
       if (!w || fields() !== untouched) { hint.textContent = ''; return; }
-      const d = parseDay(w.day).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
-      const len = w.minutes || Number(form.elements.h.value) * 60 + Number(form.elements.m.value) || DEFAULT_MIN;
-      hint.textContent = `→ ${d}, ${clock(w.start_min)}–${clock((w.start_min + len) % DAY_MIN)}${w.title ? ` · “${w.title}”` : ''}`;
+      hint.textContent = `→ ${describeWhen(w, Number(form.elements.h.value) * 60 + Number(form.elements.m.value) || DEFAULT_MIN)}`;
     });
   }
 

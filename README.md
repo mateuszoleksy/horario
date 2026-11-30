@@ -16,6 +16,7 @@ A dead-simple, browser-only week planner: **the next 7 days on an hourly grid**,
 | Drop **link** | 1 h task titled with the link’s text (or Zoom / Meet / YouTube name), with the site icon |
 | Drop / paste **text with a date** | `jutro 15:00 dentysta`, `fri 10-11:30 standup`, `1.12 o 9 przegląd 2h` → right day, time and length |
 | Drop **image / other text** | Creates a 1 h task |
+| 🎤 **Microphone** (top bar) | Say *„jutro o piętnastej dentysta”* or *“tomorrow at 3pm dentist”* – adds it with a live preview and *Undo* (Chrome, Edge, Safari; the browser’s speech service hears the audio) |
 | `Ctrl+V` | Pastes at the next available time slot |
 | Drag block / bottom edge | Move task or resize duration (touch: long-press, then drag) |
 | Drag outside window / onto trash | Deletes task (5 s *Undo*) |

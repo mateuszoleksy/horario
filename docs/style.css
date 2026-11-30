@@ -27,6 +27,8 @@
   color-scheme: dark;
 }
 
+[hidden] { display: none !important; }
+
 /* Base ------------------------------------------------------------------- */
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -153,6 +155,23 @@ body.resizing, body.resizing * { cursor: ns-resize !important; user-select: none
   transition: transform .2s cubic-bezier(.2,0,0,1), scale .15s; z-index: 20; }
 body.dragging .trash { transform: translate(-50%, 0); }
 .trash.over { scale: 1.08; }
+
+/* Voice input ------------------------------------------------------------ */
+#voice.on { color: var(--now); }
+#voice.on::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 2px solid var(--now); animation: v-ring 1.2s ease-out infinite; pointer-events: none; }
+@keyframes v-ring { from { transform: scale(.75); opacity: .9; } to { transform: scale(1.2); opacity: 0; } }
+.voice-pill { position: fixed; left: 50%; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 12px;
+  width: max-content; min-width: min(340px, calc(100vw - 32px)); max-width: min(560px, calc(100vw - 32px)); padding: 10px 10px 10px 16px;
+  border-radius: 20px; background: var(--inverse-surface); color: var(--inverse-on-surface); box-shadow: var(--shadow-3); }
+.vp-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--now); flex: none; animation: v-blink .8s ease-in-out infinite alternate; }
+@keyframes v-blink { to { opacity: .3; } }
+.vp-body { flex: 1; min-width: 0; }
+.vp-text { font-weight: 500; overflow-wrap: anywhere; }
+.vp-text.idle { font-weight: 400; opacity: .7; }
+.vp-when { font-size: 12px; line-height: 16px; opacity: .75; margin-top: 2px; }
+.vp-when:empty { display: none; }
+.vp-lang { flex: none; border: 1px solid currentColor; background: none; color: inherit; border-radius: 12px; font-size: 11px; font-weight: 700; padding: 3px 8px; cursor: pointer; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { #voice.on::after, .vp-dot { animation: none; } }
 
 /* Dialog ----------------------------------------------------------------- */
 dialog { border: 0; padding: 0; border-radius: 28px; background: var(--surface-container); color: var(--on-surface); width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain; box-shadow: var(--shadow-3); }
