@@ -188,6 +188,6 @@ export function bindExternalDrop() {
   document.addEventListener('paste', (e) => {
     if (e.target.closest?.('input, textarea, select, dialog')) return;
     e.preventDefault();
-    createFromTransfer(e.clipboardData, nextSlot());
+    createFromTransfer(e.clipboardData, nextSlot(), { paste: true });
   });
 }

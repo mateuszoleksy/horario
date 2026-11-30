@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=22" />
 </head>
 <body>
   <div class="app">
@@ -49,6 +49,26 @@
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script type="module" src="js/main.js?v=16"></script>
+  <!-- Cache busting: every module gets the version, so a new release is never mixed with cached old modules.
+       Bump v= here (and on style.css) on each change; add new modules to the list. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/calendar.js": "./js/calendar.js?v=22",
+      "./js/dialog.js": "./js/dialog.js?v=22",
+      "./js/files.js": "./js/files.js?v=22",
+      "./js/ics.js": "./js/ics.js?v=22",
+      "./js/interactions.js": "./js/interactions.js?v=22",
+      "./js/links.js": "./js/links.js?v=22",
+      "./js/main.js": "./js/main.js?v=22",
+      "./js/state.js": "./js/state.js?v=22",
+      "./js/store.js": "./js/store.js?v=22",
+      "./js/sync.js": "./js/sync.js?v=22",
+      "./js/util.js": "./js/util.js?v=22",
+      "./js/when.js": "./js/when.js?v=22"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js?v=22"></script>
 </body>
 </html>

@@ -72,6 +72,7 @@ export function openSync() {
     </div>
     <div class="actions"><button value="cancel" class="btn-text state">Close</button></div>`;
   form.onsubmit = null;
+  form.onkeydown = null;
   $('#copy', form).addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(url); }
     catch { $('#sync-url', form).select(); document.execCommand('copy'); }

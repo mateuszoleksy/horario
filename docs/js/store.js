@@ -1,6 +1,7 @@
 // Tasks in IndexedDB (this browser only) and the operations that change them.
 import { state } from './state.js';
 import { DEFAULT_MIN, cleanUrl, snack } from './util.js';
+import { tidyLinkTitle } from './links.js';
 
 const DB_KEY = 'horario'; // record: { seq, tasks }
 
@@ -19,7 +20,7 @@ export function commit() {
 export async function load() {
   try {
     const rec = await idbKeyval.get(DB_KEY);
-    state.tasks = rec?.tasks || [];
+    state.tasks = (rec?.tasks || []).map((t) => ({ ...t, title: tidyLinkTitle(t) }));
     state.seq = Math.max(rec?.seq || 0, ...state.tasks.map((t) => t.id));
   } catch {
     snack('This browser blocks storage – changes will be lost on reload');

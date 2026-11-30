@@ -1,6 +1,11 @@
-// Turning dropped / pasted things into tasks: .3mf projects, pictures, text and links. All read in the browser.
-import { DEFAULT_MIN, cleanColor, endOf, snack, snapUp } from './util.js';
-import { addTask } from './store.js';
+// Turning dropped / pasted things into tasks: .3mf projects, calendars (.ics / .eml / "add to calendar" links),
+// pictures, links and text with a date in it. All read in the browser, nothing is fetched.
+import { DAY_MIN, DEFAULT_MIN, LOCALE, cleanColor, clock, days, endOf, fromDate, snack, snapUp, startOf } from './util.js';
+import { state } from './state.js';
+import { addTask, commit } from './store.js';
+import { calendarLink, parseEml, parseIcs } from './ics.js';
+import { linkTitle } from './links.js';
+import { parseWhen } from './when.js';
 
 const THUMB_PX = 320; // pictures are shrunk to this before they are stored
 
@@ -58,20 +63,78 @@ async function parse3mf(file) {
   return { title, minutes, material, color, png };
 }
 
-/** Several dropped files are queued one after another from the drop slot. */
+const clampMin = (m) => Math.min(14 * DAY_MIN, Math.max(1, Math.round(m) || DEFAULT_MIN));
+const fmtWhen = (t) => `${startOf(t).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })} ${clock(t.start_min)}`;
+const inView = (t) => { const [first] = days(); const end = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 7); return endOf(t) > first && startOf(t) < end; };
+
+/** A task at a time that came from the data itself (not from where it was dropped). */
+function addTimed(fields, start) {
+  const t = addTask({ ...fields, ...fromDate(start) });
+  snack(inView(t) ? `Added “${t.title}” – ${fmtWhen(t)}` : `Added “${t.title}” on ${fmtWhen(t)} (outside this week)`);
+  return t;
+}
+
+/** Calendar events -> tasks; `texts` = one or more .ics texts (e.g. every calendar of an export).
+ *  Events imported before (same UID and start) are skipped. Undo removes the whole batch. */
+function importEvents(texts, name) {
+  const parsed = [].concat(texts).map(parseIcs).filter(Boolean);
+  if (!parsed.length) return snack(`${name}: no events found`);
+  const events = parsed.flatMap((r) => r.events).sort((a, b) => a.start - b.start);
+  const allDay = parsed.reduce((n, r) => n + r.allDay, 0);
+  const later = parsed.map((r) => r.later).filter(Boolean).sort((a, b) => a - b)[0];
+  const known = new Set(state.tasks.map((t) => t.uid).filter(Boolean));
+  const fresh = events.filter((e) => !e.uid || !known.has(e.uid) && known.add(e.uid)); // also dedupes across calendars
+  const ids = fresh.map((e) => addTask({ title: e.title, url: e.url, uid: e.uid, minutes: clampMin(e.minutes), ...fromDate(e.start) }).id);
+  const notes = [
+    events.length > fresh.length && `${events.length - fresh.length} already in the plan`,
+    allDay && `${allDay} all-day skipped`,
+  ].filter(Boolean).join(', ');
+  if (!ids.length) {
+    const next = later ? `; next one: ${later.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })}` : '';
+    return snack(`No new events in the next 7 days${notes ? ` (${notes})` : ''}${next}`);
+  }
+  const msg = ids.length === 1 ? `Added “${fresh[0].title}” – ${fmtWhen(state.tasks.find((t) => t.id === ids[0]))}` : `Added ${ids.length} events`;
+  snack(notes ? `${msg} (${notes})` : msg, () => { state.tasks = state.tasks.filter((t) => !ids.includes(t.id)); commit(); });
+}
+
+/** Calendar export archives (Google Calendar: "…ical.zip", one .ics per calendar). */
+async function icsFromZip(file) {
+  let zip;
+  try {
+    zip = fflate.unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => /\.ics$/i.test(f.name) && !/^__MACOSX\//.test(f.name) && f.originalSize < 50e6 });
+  } catch { throw new Error('Not a readable .zip file'); }
+  const texts = Object.values(zip).map((u8) => new TextDecoder().decode(u8));
+  if (!texts.length) throw new Error('No .ics calendars inside this .zip');
+  return texts;
+}
+
+/** Several dropped files are queued one after another from the drop slot (calendar files go to their own times). */
 async function createFromFiles(files, slot) {
   let at = slot;
+  const calendars = []; // all calendar files of one drop are imported together, with one summary
   for (const file of files) {
     try {
+      const name = file.name.toLowerCase();
+      if (/\.ics$/.test(name) || file.type === 'text/calendar') { calendars.push(await file.text()); continue; }
+      if (!/\.3mf$/.test(name) && (/\.zip$/.test(name) || /zip/.test(file.type))) { calendars.push(...await icsFromZip(file)); continue; }
+      if (/\.icbu$/.test(name)) throw new Error('Calendar archives can’t be read – in Calendar use File › Export › Export… (.ics)');
+      if (/\.eml$/.test(name) || file.type === 'message/rfc822') {
+        const mail = parseEml(await file.text());
+        if (mail.ics) { calendars.push(mail.ics); continue; }
+        const t = addTask({ title: mail.subject || file.name.replace(/\.eml$/i, ''), url: mail.url, day: at.day, start_min: at.start_min });
+        snack(`Added “${t.title}”`);
+        at = snapUp(endOf(t));
+        continue;
+      }
       let fields;
-      if (/\.3mf$/i.test(file.name)) {
+      if (/\.3mf$/.test(name)) {
         const info = await parse3mf(file);
         fields = {
           title: info.title, minutes: info.minutes || DEFAULT_MIN, material: info.material, color: info.color,
           image: info.png ? await shrink(new Blob([info.png], { type: 'image/png' })) : null,
         };
       } else {
-        const image = await shrink(file).catch(() => { throw new Error('Supported files: .3mf, PNG, JPG, GIF, WebP'); });
+        const image = await shrink(file).catch(() => { throw new Error('Supported files: .3mf, .ics, .ical.zip, .eml, PNG, JPG, GIF, WebP'); });
         fields = { title: file.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_+/g, ' '), image };
       }
       const t = addTask({ ...fields, day: at.day, start_min: at.start_min });
@@ -79,29 +142,49 @@ async function createFromFiles(files, slot) {
       at = snapUp(endOf(t));
     } catch (e) { snack(`${file.name}: ${e.message}`); }
   }
+  if (calendars.length) importEvents(calendars, files.length === 1 ? files[0].name : `${files.length} files`);
 }
 
-function titleFromUrl(url) {
-  try {
-    const u = new URL(url);
-    const last = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '');
-    const slug = last.replace(/^\d+-?/, '').replace(/[-_]+/g, ' ').trim();
-    return slug ? slug[0].toUpperCase() + slug.slice(1) : u.hostname.replace(/^www\./, '');
-  } catch { return url; }
+function createFromLink(url, label, slot) {
+  const ev = calendarLink(url);
+  if (ev) {
+    if (ev.allDay) return snack('All-day events don’t fit the hourly grid – add it with a time');
+    return addTimed({ title: ev.title, url: ev.url, minutes: clampMin(ev.minutes) }, ev.start);
+  }
+  addTask({ day: slot.day, start_min: slot.start_min, title: linkTitle(url, label), url });
 }
 
-function createFromText(text, slot) {
+function createFromText(text, slot, paste) {
   text = (text || '').trim();
   if (!text) return;
+  if (/^ical:\/\//i.test(text)) return snack('macOS Calendar only shares an internal ID – export the event as .ics (File › Export) and drop that file');
+  if (/BEGIN:VCALENDAR/i.test(text)) return importEvents(text, 'Pasted text');
   const first = text.split(/\r?\n/)[0].trim();
-  const isUrl = /^https?:\/\/\S+$/i.test(first);
-  addTask({ day: slot.day, start_min: slot.start_min, ...(isUrl ? { title: titleFromUrl(first), url: first } : { title: text.replace(/\s+/g, ' ') }) });
+  if (/^https?:\/\/\S+$/i.test(first)) return createFromLink(first, text.split(/\r?\n/)[1], slot);
+  const one = text.replace(/\s+/g, ' ');
+  const when = parseWhen(one, slot, { roll: paste });
+  if (!when) return addTask({ day: slot.day, start_min: slot.start_min, title: one });
+  const t = addTask({ title: when.title || one, day: when.day, start_min: when.start_min, minutes: when.minutes || DEFAULT_MIN });
+  if (when.hasDay || when.hasTime) snack(inView(t) ? `Added “${t.title}” – ${fmtWhen(t)}` : `Added “${t.title}” on ${fmtWhen(t)} (outside this week)`);
 }
 
-/** A DataTransfer from a drop or a paste: files win, otherwise the first link or the text. */
-export function createFromTransfer(dt, slot) {
+/** The visible text of a dragged link (Chrome/Safari: text/html, Firefox: text/x-moz-url). */
+function dragLabel(dt) {
+  const moz = dt.getData('text/x-moz-url');
+  if (moz) return moz.split(/\r?\n/)[1] || '';
+  const html = dt.getData('text/html');
+  if (!html) return '';
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const a = doc.querySelector('a[href]');
+  return (a?.textContent || a?.querySelector('img')?.alt || '').trim();
+}
+
+/** A DataTransfer from a drop or a paste: files win, then a link (with its visible text), then plain text. */
+export function createFromTransfer(dt, slot, { paste = false } = {}) {
   const files = [...(dt.files || [])];
   if (files.length) return createFromFiles(files, slot);
-  const uri = (dt.getData('text/uri-list') || '').split('\n').find((l) => l && !l.startsWith('#'));
-  return createFromText(uri || dt.getData('text/plain'), slot);
+  const uri = (dt.getData('text/x-moz-url') || '').split(/\r?\n/)[0]
+    || (dt.getData('text/uri-list') || '').split(/\r?\n/).find((l) => l && !l.startsWith('#'));
+  if (uri && /^https?:\/\//i.test(uri)) return createFromLink(uri.trim(), dragLabel(dt), slot);
+  return createFromText(uri || dt.getData('text/plain'), slot, paste);
 }
