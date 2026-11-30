@@ -1,46 +1,26 @@
 # Horario
 
-Test it here: [https://mateuszoleksy.github.io/horario/](https://mateuszoleksy.github.io/horario/)
+A dead-simple, browser-only 3D print schedule: **the next 7 days on an hourly grid**, driven by drag & drop. No server, no account, no cloud.
 
-A dead-simple 3D print schedule: **the next 7 days on an hourly grid**, driven by drag & drop.
-It is a static site (made for GitHub Pages): no server, no account, no cloud. Your plan lives in your browser.
+👉 **Live:** https://mateuszoleksy.github.io/horario/
 
-| You do | It does |
+## How it works
+
+| Action | Result |
 |---|---|
-| Drop a **`.3mf`** at a time slot | Creates a task with the model name, print time (block length), main material and the plate thumbnail. Several files are queued back-to-back |
-| Drop an **image** | Creates a 1 h task with that picture |
-| Drop **text or a link** | Creates a 1 h task with that text. Clicking the title opens the link |
-| `Ctrl+V` | Same as above, at the next snap step from now |
-| Drag a block | Moves it to another day or time |
-| Drag a block's **bottom edge** | Changes its duration |
-| **Release a block outside the browser window** (or on the red bar) | Deletes it, with a 5 s *Undo* |
-| Click a block / double-click empty space | Edit / new task |
-| **Sync** | Shows a QR code and a link to open a copy of your plan on another device |
+| Drop **`.3mf`** file(s) | Creates task(s) back-to-back with model name, print time, material & plate preview |
+| Drop **image / text / link** | Creates a 1 h task (clickable if URL) |
+| `Ctrl+V` | Pastes at the next available time slot |
+| Drag block / bottom edge | Move task or resize duration |
+| Drag outside window | Deletes task (5 s *Undo*) |
+| Click / double-click | Edit or add task |
+| **Sync** | Generates a QR code & link (`#data=…`) to copy your schedule to another device |
 
-## Storage & sync
+## Storage & Run
 
-- Everything is saved in the browser's **IndexedDB**: tasks plus pictures, shrunk to 320 px WebP. Each browser and device has its own copy.
-- **Sync** packs the current and upcoming tasks into the link itself (`#data=…`, compressed with `lz-string`) and shows it as a **QR code**. The packed data holds titles, times, links, materials and colours, but no pictures. Opening the link on another device loads that plan there and saves it locally. That device's past tasks are kept, and an *Undo* is offered.
-- It is a one-off copy, not live sync. To bring changes back, press Sync on the other device.
+Data and thumbnails stay locally in your browser (`IndexedDB`). **Sync** packs your schedule (without images) into a compressed URL for one-off transfer to another device.
 
-## Run
-
-**Locally:** serve the folder with any static server (opening `index.html` as a file won't work: browsers block ES modules on `file://`), e.g.
+Zero build step (plain ES modules). To run locally:
 
 ```bash
-python3 -m http.server -d docs 8000     # http://localhost:8000
-```
-
-`docs/` holds the whole app, with no build step (plain ES modules):
-
-```
-docs/index.html, style.css
-docs/js/main.js          start-up, header controls
-docs/js/calendar.js      drawing the 7-day hourly grid
-docs/js/interactions.js  move / resize / delete by dragging, drops and paste
-docs/js/files.js         .3mf, pictures, text → tasks
-docs/js/store.js         IndexedDB and task changes
-docs/js/sync.js          #data link + QR code
-docs/js/dialog.js        new / edit task dialog
-docs/js/util.js, state.js
-```
+python3 -m http.server -d docs 8000
