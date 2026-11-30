@@ -1,5 +1,7 @@
 # Horario
 
+Test it here: [https://mateuszoleksy.github.io/horario/](https://mateuszoleksy.github.io/horario/)
+
 A dead-simple 3D print schedule: **the next 7 days on an hourly grid**, driven by drag & drop.
 It is a static site (made for GitHub Pages): no server, no account, no cloud. Your plan lives in your browser.
 
