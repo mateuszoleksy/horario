@@ -1,6 +1,6 @@
 # Horario
 
-A dead-simple, browser-only week planner: **the next 7 days on an hourly grid**, driven by drag & drop. Made for 3D print queues, works for anything. No server, no account, no cloud.
+A dead-simple, browser-only week planner: **the next 7 days on an hourly grid**, driven by drag & drop. Built for 3D print queues, works for anything. No server, no account, no cloud.
 
 👉 **Live:** https://mateuszoleksy.github.io/horario/
 
@@ -10,22 +10,15 @@ A dead-simple, browser-only week planner: **the next 7 days on an hourly grid**,
 
 | Action | Result |
 |---|---|
-| Drop **`.3mf`** file(s) | Creates task(s) back-to-back with model name, print time, material & plate preview |
-| Drop **`.ics`** / **`.ical.zip`** export / **`.eml`** invitation | Adds the events of the next 7 days at their own times (recurring ones too); re-importing skips duplicates |
-| Drop / paste **“Add to calendar” link** (Google, Outlook) | Adds the event at its time, with the meeting link |
-| Drop **link** | 1 h task titled with the link’s text (or Zoom / Meet / YouTube name), with the site icon |
-| Drop / paste **text with a date** | `jutro 15:00 dentysta`, `fri 10-11:30 standup`, `1.12 o 9 przegląd 2h` → right day, time and length |
-| Drop **image / other text** | Creates a 1 h task |
-| 🎤 **Microphone** (top bar) | Say *„jutro o piętnastej dentysta”* or *“tomorrow at 3pm dentist”* – adds it with a live preview and *Undo* (Chrome, Edge, Safari; the browser’s speech service hears the audio) |
-| `Ctrl+V` | Pastes at the next available time slot |
-| Drag block / bottom edge | Move task or resize duration (touch: long-press, then drag) |
-| Drag outside window / onto trash | Deletes task (5 s *Undo*) |
-| Click / double-click (tap on touch) | Edit or add task – the title understands dates too |
-| **Sync** | Generates a QR code & link (`#data=…`) to copy your schedule to another device |
-
-## On your phone
-
-Swipe to scroll, **long-press** a task to move it, tap an empty slot to add one. Light and dark theme.
+| Drop **`.3mf`** file(s) | Queues tasks back-to-back with model name, print time, material & plate preview |
+| Drop **`.ics`** / **`.ical.zip`** / **`.eml`** | Imports the next 7 days of events (including recurring) without duplicates |
+| Drop / paste **calendar or regular link** | Adds meeting with its time/URL, or a 1 h task with the page title & icon |
+| Drop / paste **text with a date** | `jutro 15:00 dentysta`, `fri 10-11:30 standup`, `1.12 o 9 przegląd 2h` → sets day, time & length |
+| Drop **image / plain text** | Creates a 1 h task |
+| 🎤 **Microphone** (top bar) | Dictate tasks with live preview & *Undo* (Chrome, Edge, Safari) |
+| `Ctrl+V` / Click / Double-click | Paste at next slot, or add/edit manually (understands dates too) |
+| Drag block / bottom edge / outside | Move, resize (long-press on touch), or delete with 5 s *Undo* |
+| **Sync** | Generates a QR code & compressed link (`#data=…`) to copy your plan to another device |
 
 <p align="center"><img src="media/mobile.png" width="560" alt="Horario on a phone, light and dark theme" /></p>
 
@@ -36,9 +29,9 @@ Swipe to scroll, **long-press** a task to move it, tap an empty slot to add one.
 
 ## Storage & Run
 
-Data and thumbnails stay locally in your browser (`IndexedDB`). **Sync** packs your schedule (without images) into a compressed URL for one-off transfer to another device.
+Everything stays locally in `IndexedDB` (**Sync** transfers tasks without images via URL). Swipe to scroll on mobile, long-press to move, tap to add — in light or dark theme.
 
-Zero build step (plain ES modules). To run locally:
+Zero build step (plain ES modules). Run locally:
 
 ```bash
 python3 -m http.server -d docs 8000
