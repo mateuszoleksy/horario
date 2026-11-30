@@ -3,7 +3,7 @@ import { state } from './state.js';
 import { DEFAULT_MIN, cleanUrl, snack } from './util.js';
 import { tidyLinkTitle } from './links.js';
 
-const DB_KEY = 'horario'; // record: { seq, tasks }
+const DB_KEY = 'horario'; // record: { seq, tasks, calendars }
 
 let listener = () => {};
 /** Called after every change (main.js passes render). */
@@ -12,7 +12,7 @@ export const onChange = (fn) => { listener = fn; };
 let saving = Promise.resolve();
 /** Persist and redraw. */
 export function commit() {
-  const record = { seq: state.seq, tasks: state.tasks.slice() };
+  const record = { seq: state.seq, tasks: state.tasks.slice(), calendars: state.calendars.slice() };
   saving = saving.then(() => idbKeyval.set(DB_KEY, record)).catch(() => snack('Could not save – is browser storage blocked?'));
   listener();
 }
@@ -21,6 +21,7 @@ export async function load() {
   try {
     const rec = await idbKeyval.get(DB_KEY);
     state.tasks = (rec?.tasks || []).map((t) => ({ ...t, title: tidyLinkTitle(t) }));
+    state.calendars = rec?.calendars || [];
     state.seq = Math.max(rec?.seq || 0, ...state.tasks.map((t) => t.id));
   } catch {
     snack('This browser blocks storage – changes will be lost on reload');

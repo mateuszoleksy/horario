@@ -5,7 +5,8 @@ import { load, onChange } from './store.js';
 import { render } from './calendar.js';
 import { openDialog } from './dialog.js';
 import { bindExternalDrop, bindPointer } from './interactions.js';
-import { importFromHash, openSync } from './sync.js';
+import { importFromHash } from './sync.js';
+import { bindCalendars, openManage } from './calendars.js';
 import { bindVoice } from './voice.js';
 import { createFromShared } from './files.js';
 
@@ -52,9 +53,10 @@ function bindHeader() {
     syncThemeColor();
     render();
   });
-  $('#sync').addEventListener('click', openSync);
+  $('#manage').addEventListener('click', openManage);
   $('#fab').addEventListener('click', () => openDialog(null));
   $('#dialog').addEventListener('click', (e) => { if (e.target.id === 'dialog') e.target.close(); });
+  $('#dialog').addEventListener('close', () => document.body.appendChild($('#snackbar'))); // see snack()
 }
 
 const saved = Number(storageGet('snap'));
@@ -71,5 +73,6 @@ await load();
 render();
 importFromHash();
 importShared();
+bindCalendars();
 window.addEventListener('hashchange', importFromHash);
 setInterval(render, 60000); // move the "now" line, roll over at midnight

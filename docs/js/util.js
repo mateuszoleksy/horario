@@ -26,7 +26,7 @@ export const pad = (n) => String(n).padStart(2, '0');
 export const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const parseDay = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
 export const clock = (min) => `${pad(Math.floor(min / 60) % 24)}:${pad(min % 60)}`;
-export const hue = (t) => Math.round((t.id * 137.508) % 360); // golden angle: neighbours get distant hues
+export const hue = (t) => t.hue ?? Math.round((t.id * 137.508) % 360); // calendar colour, else golden angle: neighbours get distant hues
 
 export function fmtDur(min) {
   if (!min) return '';
@@ -68,6 +68,9 @@ let snackTimer;
 /** Bottom message; with `action` it gets a button ("Undo" unless `label` says otherwise). */
 export function snack(msg, action, label = 'Undo') {
   const bar = $('#snackbar');
+  // an open modal dialog makes the rest of the page inert: show the message inside it so its button still works
+  const host = document.querySelector('dialog[open]') || document.body;
+  if (bar.parentElement !== host) host.appendChild(bar);
   const btn = $('button', bar);
   $('.msg', bar).textContent = msg;
   btn.hidden = !action;

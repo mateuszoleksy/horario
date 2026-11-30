@@ -18,7 +18,9 @@ A dead-simple, browser-only week planner: **the next 7 days on an hourly grid**,
 | 🎤 **Microphone** (top bar) | Dictate tasks with live preview & *Undo* (Chrome, Edge, Safari) |
 | `Ctrl+V` / Click / Double-click | Paste at next slot, or add/edit manually (understands dates too) |
 | Drag block / bottom edge / outside | Move, resize (long-press on touch), or delete with 5 s *Undo* |
-| **Sync** | Generates a QR code & compressed link (`#data=…`) to copy your plan to another device |
+| **Manage › Calendars** | Paste a calendar’s iCal link – its events of the week stay in your plan, refreshed every 15 min, each calendar in its own colour. Works when the service lets web pages read the link (e.g. USOS; not Google) |
+| **Manage › Choose files** | Same as dropping a file – the way to import on a phone |
+| **Manage › Sync** | Generates a QR code & compressed link (`#data=…`) to copy your plan to another device |
 
 <p align="center"><img src="media/mobile.png" width="560" alt="Horario on a phone, light and dark theme" /></p>
 
@@ -34,4 +36,5 @@ Everything stays locally in `IndexedDB` (**Sync** transfers tasks without images
 Zero build step (plain ES modules). Run locally:
 
 ```bash
-python3 -m http.server -d docs 8000
+python3 -m http.server -d docs 8080
+```
