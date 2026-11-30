@@ -15,10 +15,6 @@ It is a static site (made for GitHub Pages): no server, no account, no cloud. Yo
 | Click a block / double-click empty space | Edit / new task |
 | **Sync** | Shows a QR code and a link to open a copy of your plan on another device |
 
-- **Snap** (1 · 5 · 10 · 15 · 30 · 60 min, default 30) sets how drops, moves and resizes snap to the grid.
-- **Colours:** every task gets its own colour. Overlapping tasks turn slightly translucent and are indented.
-- **Theme:** neutral white/grey UI with a light/dark switch.
-
 ## Storage & sync
 
 - Everything is saved in the browser's **IndexedDB**: tasks plus pictures, shrunk to 320 px WebP. Each browser and device has its own copy.
@@ -46,4 +42,3 @@ docs/js/sync.js          #data link + QR code
 docs/js/dialog.js        new / edit task dialog
 docs/js/util.js, state.js
 ```
-Libraries load from jsDelivr: `idb-keyval` (storage), `fflate` (reading `.3mf` zips), `lz-string` (sync link) and `qrcode-generator`.
